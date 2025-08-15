@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, {useState, useEffect, useRef} from "react";
 import axios from "axios";
 import {FaUserAstronaut, FaRobot} from "react-icons/fa";
 import {FiCopy, FiCheck} from "react-icons/fi";
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
 const ChatInterface = () => {
     const [messages,
@@ -65,7 +67,7 @@ const ChatInterface = () => {
         setLoading(true);
 
         try {
-            const res = await axios.post("http://localhost:8000/chat", {
+            const res = await axios.post(`${API_BASE_URL}/chat`, {
                 message: trimmed,
                 session_id: sessionIdRef.current
             });
@@ -83,7 +85,7 @@ const ChatInterface = () => {
         } catch (error) {
             const errorMsg = {
                 from: "bot",
-                text: "⚠️ Oops! Something went wrong while contacting the server.",
+                text: "⚠️ Oops! Something went wrong while contacting the server. Please try after 10 Seconds.😇",
                 time: new Date()
             };
             setMessages((prev) => [
@@ -122,12 +124,9 @@ const ChatInterface = () => {
 
     return (
         <div
-            className="relative h-full w-full flex flex-col
-    border border-red-500 rounded-2xl p-6
-    bg-gradient-to-br from-[#0d1117] to-[#0f172a]
-    animate-glowRed shadow-neonRed overflow-hidden">
+            className="relative h-full w-full flex flex-col border border-red-500 rounded-2xl p-3 md:p-6 bg-gradient-to-br from-[#0d1117] to-[#0f172a] animate-glowRed shadow-neonRed overflow-hidden">
             {/* Chat messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-2 md:space-y-4">
                 {messages.map((msg, idx) => (
                     <div
                         key={`${msg
@@ -138,12 +137,12 @@ const ChatInterface = () => {
                         ? "justify-end"
                         : "justify-start"}`}>
                         <div
-                            className={`flex items-end gap-2 max-w-[75%] ${msg.from === "user"
+                            className={`flex items-end gap-1 md:gap-2 max-w-[85%] md:max-w-[75%] ${msg.from === "user"
                             ? "flex-row-reverse"
                             : ""}`}>
                             {/* Avatar with animation */}
                             <div
-                                className={`text-xl transition duration-300 ${msg.from === "user"
+                                className={`text-lg md:text-xl transition duration-300 ${msg.from === "user"
                                 ? "animate-float group-hover:scale-110"
                                 : "animate-glow group-hover:scale-110"}`}>
                                 {msg.from === "user"
@@ -153,7 +152,7 @@ const ChatInterface = () => {
 
                             {/* Chat bubble */}
                             <div
-                                className={`px-4 py-3 rounded-2xl relative shadow-md break-words whitespace-pre-wrap group transition-all duration-300 ${msg.from === "user"
+                                className={`px-2 md:px-4 py-2 md:py-3 rounded-2xl relative shadow-md break-words whitespace-pre-wrap group transition-all duration-300 ${msg.from === "user"
                                 ? "bg-[#1e1f23] text-white rounded-br-none border border-[#3b3b3b]"
                                 : "bg-[#162135] text-[#d2d2d2] rounded-bl-none border border-[#253048]"}`}>
                                 {msg.text}
@@ -162,7 +161,7 @@ const ChatInterface = () => {
                                 {msg.from === "bot" && (
                                     <button
                                         onClick={() => handleCopy(msg.text, idx)}
-                                        className="absolute top-2 right-2 text-xs text-gray-400 hover:text-white transition"
+                                        className="absolute top-1 right-1 text-xs md:text-sm text-gray-400 hover:text-white transition"
                                         title="Copy">
                                         {copiedIndex === idx
                                             ? <FiCheck/>
@@ -171,7 +170,7 @@ const ChatInterface = () => {
                                 )}
 
                                 {/* Timestamp */}
-                                <div className="text-[11px] mt-1 text-gray-400 font-mono">
+                                <div className="text-[10px] md:text-[11px] mt-1 text-gray-400 font-mono">
                                     {msg.from === "user"
                                         ? "You"
                                         : "AI Assistant"}
@@ -185,12 +184,12 @@ const ChatInterface = () => {
                 {/* Loading bubble */}
                 {loading && (
                     <div className="flex justify-start w-full">
-                        <div className="flex items-end gap-2 max-w-[75%]">
-                            <div className="text-xl animate-glow">
+                        <div className="flex items-end gap-1 md:gap-2 max-w-[85%] md:max-w-[75%]">
+                            <div className="text-lg md:text-xl animate-glow">
                                 <FaRobot/>
                             </div>
                             <div
-                                className="px-4 py-2 rounded-2xl bg-[#162135] text-[#d2d2d2] animate-pulse">
+                                className="px-2 md:px-4 py-1 md:py-2 rounded-2xl bg-[#162135] text-[#d2d2d2] animate-pulse">
                                 Thinking...
                             </div>
                         </div>
@@ -200,9 +199,10 @@ const ChatInterface = () => {
             </div>
 
             {/* Input + Error section */}
-            <div className="p-4 border-t border-[#3a3b3f] bg-[#0f172a] flex flex-col gap-2">
+            <div
+                className="p-2 md:p-4 border-t border-[#3a3b3f] bg-[#0f172a] flex flex-col gap-1 md:gap-2">
                 {/* Input and button in a row */}
-                <div className="flex gap-2">
+                <div className="flex gap-1 md:gap-2">
                     <input
                         type="text"
                         placeholder="Ask about Varun..."
@@ -213,12 +213,12 @@ const ChatInterface = () => {
                             setInputError(null);
                         }}
                         onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                        className="flex-1 px-4 py-2 rounded-xl bg-[#162135] text-white outline-none focus:ring-2 focus:ring-[#0074f0]"/>
+                        className="flex-1 px-2 md:px-4 py-1 md:py-2 rounded-xl bg-[#162135] text-white outline-none focus:ring-2 focus:ring-[#0074f0]"/>
 
                     <button
                         onClick={handleSend}
                         disabled={loading}
-                        className={`px-5 py-2 rounded-xl text-white font-semibold transition-all duration-300 ${loading
+                        className={`px-2 md:px-5 py-1 md:py-2 rounded-xl text-white font-semibold transition-all duration-300 ${loading
                         ? "bg-[#4b5563] cursor-not-allowed"
                         : "bg-[#0074f0] hover:bg-blue-600"}`}>
                         {loading
